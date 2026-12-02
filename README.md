@@ -1,99 +1,62 @@
-# Dungeon Joe
+# josephjackman.com/games
 
-A browser souls-like with the pace of Hades, the rooms of The Binding of Isaac and the loot of Diablo 3.
-Six stats (HP, Stamina, Bonk, Slicey, Brain, Prayer), weapons with three cooldown skills, spells on staffs
-and talismans, bonfires and a Thermos, Red attacks you cannot block and Piercing attacks you cannot dodge,
-mimics, gems, ten classes, ten save files, eight zones with eight bosses, New Game+, and four-player
-online co-op. Everything is drawn and synthesized in code: no images, fonts or audio files.
+The games page and the script that puts every game on it. Published to GitHub Pages from this repo (`games`), so
+it lives at **https://josephjackman.com/games/**.
 
-Plays at **https://josephjackman.com/games/dungeonjoe/** (GitHub Pages, from the `games` repository).
+No game's source lives here. Each game has its own repo whose CI puts a built copy on a `ready` branch, and this
+repo gathers them. The exceptions are The Infinite Hive and Geode Gobbler, which are single HTML files kept in
+`deploy/`, and a few redirect folders. Until 2026-12-02 this repo was also Dungeon Joe's source; Dungeon Joe is now
+`roamingjackmans-pixel/dungeonjoe` (checked out at `C:\dev\DungeonJoe`), published like every other game.
 
-## How to run it locally
+## What is where
 
-Needs Node 24. Windows PowerShell 5.1:
-
-```powershell
-cd C:\dev\DungeonJoe; npm install
-npm run dev            # then open http://localhost:5173/games/dungeonjoe/
 ```
-
-Other commands:
-
-```powershell
-npm run build                                  # production build to dist/
-npm run preview                                # serve dist/ at http://localhost:4173/games/dungeonjoe/
-npm run typecheck; npm run lint; npm test      # the checks CI runs
-npm run test:e2e                               # Playwright (first time: npx playwright install chromium)
-npm run validate:data                          # every content table, plus the "nothing refills the Thermos" rule
-npm run balance                                # bot campaigns through all 8 zones (docs/BALANCE_REPORT.md)
+deploy/index.html          the /games/ page: one card per game
+deploy/404.html            the not-found page
+deploy/library.json        every game: its folder under /games/, its repo and the folder of its `ready` branch to publish
+deploy/assemble.mjs        copies every game from library.json into the site (build) or checks for new versions (check)
+deploy/previews/           card stills and clips (<folder>-still.webp, <folder>.webp) and the tools that record them:
+  capture.mjs, tools.mjs     record a recipe with Playwright
+  to_webp.py, montage.py     turn the recording into the clip and still (needs Pillow)
+  recipes/<folder>.mjs       how each game's clip is recorded (see the top of tools.mjs for the fields)
+deploy/infinitehive/, deploy/geodegobbler/   single-file games kept here (index.html and flash.json)
+deploy/<Capitalised>/      redirects, e.g. /games/Nixies/ -> /games/nixies/
+.github/workflows/deploy.yml         publishes /games/ on every push to main
+.github/workflows/library-watch.yml  every 10 minutes: if a game's `ready` branch moved, runs deploy.yml
 ```
 
 ## How it deploys
 
-Every push to `main` runs `.github/workflows/deploy.yml`: install, type check, lint, unit tests, build,
-then publish to GitHub Pages under `/games/dungeonjoe/` (with a small `/games/` hub page). One-time setting
-on GitHub, in the `games` repository: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+A push to `main` here runs `deploy.yml`: it copies the page, cards and clips, runs `node deploy/assemble.mjs build
+site` (clones each game's `ready` branch) and publishes to Pages. A push to a game's own repo updates its `ready`
+branch, and `library-watch.yml` notices within 10 minutes. To publish at once:
 
-## Playing together (online co-op, up to 4)
+```powershell
+gh workflow run deploy.yml -R roamingjackmans-pixel/games
+```
 
-1. The host presses **Host a game** on the title screen (and picks a character if they have several, or makes
-   one). The lobby shows a 6-digit room code.
-2. Friends press **Join a game**, pick their own character and type the code. Public relays can take a few
-   seconds ("finding your friend…"); **Retry** if it stalls.
-3. The host presses **Start**. Everyone appears at the host's bonfire in the host's world.
+What is live, and from which commit: https://josephjackman.com/games/library.json
 
-(Host and Join are also on each character card under **Characters**.)
+## Adding a game
 
-Guests keep everything they earn (Shards, loot, levels, spells, gems, flask upgrades). A boss beaten together
-also counts in a guest's own world when it is that guest's next zone. Fallen players become ghosts:
-hit them to revive them. The host can **Return to lobby** from the pause menu to let more people join.
+1. Its repo publishes a built copy on `ready` (copy another game's `.github/workflows/ready.yml`).
+2. Add it to `deploy/library.json` (and a redirect folder if people may type its name capitalised).
+3. Give it a card in `deploy/index.html` with a real gameplay clip: write `deploy/previews/recipes/<folder>.mjs`
+   (other recipes show live-site, local dev server and multiplayer setups), then record and convert it:
 
-To try co-op alone on one PC: open `http://localhost:5173/games/dungeonjoe/?net=test` (a host and a guest side by
-side, talking through the browser instead of the internet).
+```powershell
+npm install
+node deploy/previews/capture.mjs <folder>
+py -I deploy/previews/to_webp.py <folder>
+```
 
-## Controls (defaults; all rebindable in Settings)
+   Look at a few recorded frames before committing. The card uses `src="previews/<folder>-still.webp"` and
+   `data-src="previews/<folder>.webp"`.
 
-| Action | Keyboard / mouse | Gamepad |
-|---|---|---|
-| Move / aim | WASD / mouse | left stick / right stick |
-| Attack (hold to charge heavy weapons) | left click | RT |
-| Block / parry (tap at the hit) | right click | LT |
-| Dodge | Space | A |
-| Weapon skills | Q, E, R | LB, RB, Y |
-| Spells | 1, 2, 3 | D-pad left, up, right |
-| Drink from the Thermos | C | X |
-| Quick-use item / cycle it | G / mouse wheel or T | D-pad down / hold D-pad down |
-| Interact (rest, open, talk; hold for chests) | F | B |
-| Two-hand toggle / swap weapon | Shift / X | R3 / L3 |
-| Inventory, map, pause | Tab or I, M, Esc or P | View, hold View, Start |
+## Trying it locally
 
-## The hidden debug menu
-
-**Ctrl+Shift+D** opens it after you type the owner's debug code (only its SHA-256 is in the code). It has
-god mode, items, gems, spells, levels, zone and room jumps, boss jumps, enemy spawns, overlays (hitboxes,
-telegraph timing, AI state, a frame graph) and NG+ cycles.
-
-## Known limits
-
-- Co-op is for friends: the host runs the world and there is no anti-cheat; a host on a weak upload link
-  slows everyone down; public signalling relays are sometimes slow or blocked by networks.
-- In co-op only the host buys the bonfire's rotating piece, trades with Gary and travels between bonfires.
-- Saves live in the browser's local storage on one machine; use **Export** on the character card to move one.
-- Desktop browsers only (keyboard and mouse or a gamepad); phones and tablets are not supported.
-- Balance was checked with scripted bots that play worse than a person (docs/BALANCE_REPORT.md); the late
-  zones hit hard relative to your HP, which is the first thing to feel out.
-
-## Where things are
-
-| Path | What |
-|---|---|
-| `docs/OWNER_CHECKS.md` | 25 things to try when you first play it |
-| `docs/BUILD_BRIEF.md`, `docs/PROGRESS.md` | The build plan and its ticked checklist (with commit hashes) |
-| `docs/DECISIONS.md` | Every decision, including the ones made during the build (D41–D71) |
-| `docs/GAME_DESIGN.md`, `docs/CONTENT_*.md`, `docs/PROCGEN.md` | Rules, formulas and every enemy, item, spell and class |
-| `docs/NETCODE.md`, `docs/DATA_MODEL.md`, `docs/ART_AUDIO.md` | Co-op, data formats, art and sound |
-| `docs/BALANCE_REPORT.md` | What the bot harness found |
-| `src/game` | The simulation (no DOM): world, combat, enemies, bosses, procgen, items, saves, co-op |
-| `src/data` | Content as data: enemies, bosses, weapons, skills, spells, classes, rooms, loot tables |
-| `src/engine`, `src/render`, `src/ui` | Loop, input, audio synthesis and drawing; the world renderer; menus and HUD |
-| `tests/unit`, `tests/e2e`, `tests/sim` | Vitest, Playwright, and the balance and leak harness |
+```powershell
+npm install
+npm run check      # which games have a newer `ready` commit than the live site
+npm run assemble   # builds the whole site into site/ (clones every game; delete site/ first)
+```

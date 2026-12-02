@@ -1,4 +1,4 @@
-// Puts the other games on the /games/ site, each in its own folder next to dungeonjoe/.
+// Puts every game on the /games/ site, each in its own folder (dungeonjoe/, nixies/, ...).
 //
 //   node deploy/assemble.mjs build <dir>   copies every game in deploy/library.json into <dir>/<folder>/
 //                                          and writes <dir>/library.json (which commit each game came from)
@@ -7,7 +7,8 @@
 //
 // A game from another repo comes from that repo's `ready` branch: the newest commit that passed its own
 // checks (its workflow moves `ready` forward). A repo with no `ready` branch yet uses `main`.
-// A game with `local` set is kept in this repo (The Infinite Hive has no repo of its own).
+// A game with `local` set is kept in this repo (The Infinite Hive and Geode Gobbler are single files with no repo of
+// their own; the capitalised folders are redirects).
 //
 // library.json fields: folder (where it goes under /games/), repo, publish (the folder in that repo to put
 // online), fullHistory (clone every commit, for a version number that counts them), replace (text swaps
@@ -69,7 +70,16 @@ function build(dir) {
   const record = {};
   for (const game of library.games) {
     const target = path.join(out, game.folder);
-    if (fs.existsSync(target)) throw new Error(`${game.folder}/ is already taken in ${out}`);
+    if (fs.existsSync(target)) {
+      // Windows ignores case, so a capitalised redirect (SmashYourBros/) lands on its game (smashyourbros/). Pages
+      // and CI are case-sensitive; only a local build on Windows leaves the redirect out.
+      const taken = fs.readdirSync(out).find((name) => name.toLowerCase() === game.folder.toLowerCase());
+      if (game.local && process.platform === 'win32' && taken !== game.folder) {
+        console.log(`${game.folder}: left out (Windows sees it as ${taken}/)`);
+        continue;
+      }
+      throw new Error(`${game.folder}/ is already taken in ${out}`);
+    }
     if (game.local) {
       fs.cpSync(path.join(root, game.local), target, { recursive: true });
       record[game.folder] = { repo: 'games', path: game.local };

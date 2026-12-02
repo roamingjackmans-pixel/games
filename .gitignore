@@ -1,28 +1,11 @@
-# Dependencies and builds
 node_modules/
-dist/
-.vite/
 
-# Env
-.env
-.env.*
-!.env.example
-
-# Private (debug code) — never commit
-docs/OWNER_PRIVATE.md
-
-# Test output
-playwright-report/
-test-results/
-coverage/
+# the assembled site (npm run assemble, and CI)
+site/
 
 # OS / editor
 .DS_Store
 Thumbs.db
 *.log
 .idea/
-.vscode/*
-!.vscode/extensions.json
-
-# Pages assembly (CI)
-site/
+.vscode/

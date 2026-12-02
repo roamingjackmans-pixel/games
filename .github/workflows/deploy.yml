@@ -1,10 +1,11 @@
-# Builds the game and publishes it to GitHub Pages on every push to main.
-# This repo is named "games", so its Pages site is josephjackman.com/games/ (the account's user site
-# has the josephjackman.com custom domain). The game is published in the dungeonjoe/ folder of that
-# site, so it lives at josephjackman.com/games/dungeonjoe/ (D48). deploy/index.html is the /games/ hub.
-# The other games (deploy/library.json) are added beside it by deploy/assemble.mjs, each from its own
-# repo's `ready` branch. library-watch.yml starts this workflow when one of them has a new version.
-# One-time owner step: repo Settings → Pages → Build and deployment → Source: GitHub Actions.
+# Publishes josephjackman.com/games/ to GitHub Pages on every push to main.
+# This repo is named "games", so its Pages site is josephjackman.com/games/ (the account's user site has the
+# josephjackman.com custom domain). deploy/index.html is the /games/ page with every game's card.
+# Every game is added by deploy/assemble.mjs, each from its own repo's `ready` branch (deploy/library.json), or from
+# this repo for the few kept here as single files (`local`). library-watch.yml starts this workflow when one of them
+# has a new version; a game repo with a GAMES_DEPLOY_TOKEN secret starts it right away.
+# Dungeon Joe was built here until 2026-12-02; it is now roamingjackmans-pixel/dungeonjoe, like every other game.
+# One-time owner step (done): repo Settings → Pages → Build and deployment → Source: GitHub Actions.
 name: Deploy to GitHub Pages
 
 on:
@@ -29,36 +30,18 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
-        with:
-          # the full history: the game version counts commits (vite.config.ts)
-          fetch-depth: 0
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm test
-      - run: npm run build
-      # the generated balance report on the run's summary page; it can never fail or stall a deploy
-      - name: Balance report
-        continue-on-error: true
-        timeout-minutes: 5
+      - name: The /games/ page
         run: |
-          npm run balance:report
-          cat docs/balance/report.md >> "$GITHUB_STEP_SUMMARY"
-      - name: Assemble the /games/ site
-        run: |
-          mkdir -p site/dungeonjoe
-          cp -r dist/. site/dungeonjoe/
+          mkdir -p site/previews
           cp deploy/index.html site/index.html
           cp deploy/404.html site/404.html
           # the card screenshots and clips (deploy/previews/capture.mjs makes them)
-          mkdir -p site/previews
           cp deploy/previews/*.webp site/previews/
           touch site/.nojekyll
-      - name: Add the other games
+      - name: Add the games
         run: node deploy/assemble.mjs build site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4

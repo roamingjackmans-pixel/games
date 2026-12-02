@@ -1,6 +1,7 @@
 {
   "owner": "roamingjackmans-pixel",
   "games": [
+    { "folder": "dungeonjoe", "repo": "dungeonjoe", "publish": "site" },
     {
       "folder": "altwhiskerwars",
       "repo": "altwhiskerwars",
