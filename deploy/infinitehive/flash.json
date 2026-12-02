@@ -3,7 +3,7 @@
   "id": "infinitehive",
   "name": "The Infinite Hive",
   "tagline": "An idle game: from one backyard hive to a galaxy of honey",
-  "goal": "Grow a brand-new hive as far as you can in 15 minutes.",
+  "goal": "Grow a brand-new hive as far as you can before time runs out.",
   "scoring": "1,000 × log10 of all the honey you make (1 million honey = 6,000), +250 per research, +400 per kind of Phase I building you own, +20,000 for reaching Phase II (+20 per second still on the clock) and up to 30,000 more for blooming Earth; Phase III adds 40,000 (+20 per second left) and up to 60,000 more.",
   "maxScore": 1000000,
   "pick": [

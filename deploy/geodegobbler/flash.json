@@ -3,7 +3,7 @@
   "id": "geodegobbler",
   "name": "Geode Gobbler's Gobble Saloon",
   "tagline": "Crystal poker with critters in yer belly",
-  "goal": "Satisfy as many of Gobbo's cravings as you can in 15 minutes.",
+  "goal": "Satisfy as many of Gobbo's cravings as you can before time runs out.",
   "scoring": "Every Snack, Meal and Indigestion behind you (beaten or skipped) pays 100, 150 or 250 × its ante. Each Indigestion you beat adds 1 point per 2 seconds left on the clock. Plus 100 per power of ten in your best hand (a 10,000 hand = 400).",
   "maxScore": 1000000,
   "pick": [
