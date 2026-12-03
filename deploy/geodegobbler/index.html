@@ -6,8 +6,15 @@
 <title>Geode Gobbler</title>
 <meta name="description" content="A rootin' tootin' rock-eatin' frontier clicker. Crack geodes, eat the crunch, play saloon poker with the critters in yer belly.">
 <meta name="robots" content="noindex">
-<meta name="version" content="1.7.1">
-<meta name="theme-color" content="#140d22">
+<meta name="version" content="1.8.0">
+<meta name="build" content="1.8.0-mx74w47a">
+<meta name="theme-color" content="#3a1d0a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Geode Gobbler">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,4 92,34 78,94 22,94 8,34' fill='%23b06cff' stroke='%23fff' stroke-width='5'/%3E%3Cpolygon points='50,4 64,40 50,94 36,40' fill='%23ffffff88'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -976,6 +983,11 @@ button, .btn, .tab, .card, .critter, .cons, .bld, .upg, .icon-btn, #geode, .glim
   body.at-table #toasts { top: 6px !important; }
 }
 
+/* 📲 installing as an app (14-install.js) */
+.inst-row { align-items: center; } .inst-row .muted { flex: 1 1 200px; }
+.inst-steps { text-align: left; margin: 8px 0 10px; padding-left: 22px; line-height: 1.5; } .inst-steps li { margin: 4px 0; }
+.toast [data-install] { margin-left: 6px; pointer-events: auto; }
+
 </style>
 </head>
 <body>
@@ -1022,7 +1034,7 @@ button, .btn, .tab, .card, .critter, .cons, .bld, .upg, .icon-btn, #geode, .glim
 <div id="toasts"></div>
 <div id="modal-root"></div>
 <div id="tip"></div>
-<div id="ver" title="built 2026-12-02">v1.7.1</div>
+<div id="ver" title="built 2026-12-03">v1.8.0</div>
 <script>
 /* ---- 00-util.js ---- */
 /* Geode Gobbler — shared namespace, math, formatting, DOM helpers */
@@ -3216,7 +3228,9 @@ G.UI = (() => {
       <div class="name-row"><input id="gname" maxlength="20" value="${G.esc(G.state.gobboName)}"><button class="btn sm" id="gname-r">🎲</button><input id="oname" maxlength="32" value="${G.esc(G.state.operation)}"><button class="btn sm" id="oname-r">🎲</button><button class="btn sm primary" id="names-save">Save names</button></div>
       <div class="panel-h sub"><h3>Save</h3><span class="muted">saves automatically every 10 seconds</span></div>
       <div class="btn-row"><button class="btn" id="s-save">💾 Save now</button><button class="btn" id="s-export">📤 Export</button><button class="btn" id="s-import">📥 Import</button><button class="btn" id="s-full">⛶ Fullscreen</button><button class="btn danger" id="s-wipe">🔥 Wipe save</button></div>
+      ${G.Install ? G.Install.settingsHTML() : ''}
       <p class="muted small">Geode Gobbler v${G.VERSION}. Everything is drawn and synthesized in code. Saves stay in this browser.</p>`;
+    if (G.Install) G.Install.bindSettings(p);
     p.querySelectorAll('.tog input').forEach((i) => (i.onchange = () => { st[i.dataset.k] = i.checked; if (i.dataset.k === 'sfx') G.state.stats.sfxToggles++; G.Audio.applySettings(); if (i.dataset.k === 'music' && i.checked) G.Audio.startMusic(); }));
     p.querySelector('#vol').oninput = (e) => { st.vol = +e.target.value; G.Audio.applySettings(); };
     p.querySelector('#cspeed').onchange = (e) => { st.fastCards = +e.target.value; };
@@ -3241,6 +3255,80 @@ G.UI = (() => {
     if (bl) { const k = G.Events.bloomProgress(); bl.style.setProperty('--k', k); bl.classList.toggle('ripe', k >= 1); bl.title = k >= 1 ? 'The Bloom Crystal is ripe!' : `Bloom: ${Math.floor(k * 100)}%`; }
   };
   return UI;
+})();
+
+;
+/* ---- 14-install.js ---- */
+/* 📲 Installing Geode Gobbler as an app on a phone, tablet or computer, the same way Nixies does (its src/net/install.ts).
+   Chrome and Edge (Android, Windows, Mac) offer their own install box once: it is caught here as soon as the page loads
+   and opened from Settin's (or the one-time telegram on a phone). Safari on iPhone and iPad has no install box, so there
+   the same button explains Share > Add to Home Screen. None of it shows inside the installed app. */
+'use strict';
+G.Install = (() => {
+  const I = {};
+  let offer = null, justInstalled = false;
+  const changed = () => { try { if (G.UI && G.UI.tab && G.UI.tab() === 'settings') G.UI.renderPanel(true); } catch (e) { console.warn(e); } };
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); offer = e; changed(); });
+  addEventListener('appinstalled', () => { offer = null; justInstalled = true; if (G.state) G.state.settings.installed = 1; changed(); });
+
+  const mm = (q) => !!window.matchMedia && matchMedia(q).matches;
+  // worked out once: going full screen later changes what display-mode says
+  const startedInstalled = !!navigator.standalone || mm('(display-mode: standalone)') || mm('(display-mode: minimal-ui)') || (mm('(display-mode: fullscreen)') && !document.fullscreenElement);
+  I.isApp = () => justInstalled || startedInstalled;
+  I.isIos = () => { const ua = navigator.userAgent || ''; return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1); };
+  I.isPhone = () => mm('(pointer: coarse)') && Math.min(innerWidth, innerHeight) < 900;
+  /** 'prompt' the browser's install box is ready, 'ios' show the Add to Home Screen steps, 'menu' point at the browser menu, null already the app */
+  I.kind = () => (I.isApp() ? null : offer ? 'prompt' : I.isIos() ? 'ios' : 'menu');
+
+  const IOS_STEPS = `<ol class="inst-steps"><li>Tap <b>Share</b> <span class="muted">(the square with the arrow; on newer iPhones it hides under the <b>···</b> button)</b></span>.</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Sheriff Gobbo moves onto yer home screen, rent free.</li></ol>
+    <p class="muted small">⚠️ On iPhone the app keeps <b>its own save</b>. Bring yer progress along: <b>📤 Export</b> here first, then <b>📥 Import</b> the code inside the app (both are in Settin's).</p>`;
+  const MENU_STEPS = `<p>Open yer browser's menu (<b>⋮</b> or <b>···</b>) and pick <b>Install app</b> or <b>Add to Home screen</b>.</p>
+    <p class="muted small">No such option? The browser may already have it installed, or it doesn't do apps: Chrome, Edge and Samsung Internet do on Android, Safari does on iPhone.</p>`;
+
+  /** what the Install button does */
+  I.start = async () => {
+    const k = I.kind();
+    if (k === 'prompt') {
+      const p = offer; offer = null; // the box opens once (Chrome offers it again on a later visit)
+      try {
+        await p.prompt();
+        const { outcome } = await p.userChoice;
+        if (outcome === 'accepted') { justInstalled = true; G.state.settings.installed = 1; G.FX.toast('📲 <b>Installed!</b> Geode Gobbler has its own icon now, and opens with no browser bars in the way.', { ms: 6000 }); }
+      } catch (e) { console.warn(e); }
+      changed();
+      return;
+    }
+    if (!k) return;
+    G.UI.modal(`<h2>📲 Put Geode Gobbler on yer phone</h2>${k === 'ios' ? IOS_STEPS : MENU_STEPS}<p class="muted small">The app works with no signal too, once it's been opened online once.</p>`, { buttons: [{ label: 'Got it', cls: 'primary' }] });
+  };
+
+  /** the Settin's section */
+  I.settingsHTML = () => {
+    const k = I.kind();
+    if (!k) return `<div class="panel-h sub"><h3>📲 App</h3></div><p class="muted small">Yer playin' the installed app. Yeehaw. It works offline too.</p>`;
+    const label = k === 'prompt' ? '📲 Install app' : '📲 How to install';
+    const why = k === 'ios' ? 'Add it to yer home screen: its own icon, full screen, works offline.' : 'Its own icon, full screen with no browser bars, and it works offline.';
+    return `<div class="panel-h sub"><h3>📲 Get the app</h3></div><div class="btn-row inst-row"><button class="btn primary" id="s-install">${label}</button><span class="muted small">${why}</span></div>`;
+  };
+  I.bindSettings = (p) => { const b = p.querySelector('#s-install'); if (b) b.onclick = () => I.start(); };
+
+  /** a phone player who's stuck around a few minutes gets one telegram about it, ever */
+  I.maybeNag = () => {
+    const s = G.state;
+    if (G.FLASH || s.settings.installNag || !I.isPhone() || !I.kind() || (G.Table && G.Table.open)) return;
+    s.settings.installNag = 1;
+    G.FX.toast(`📲 <b>Take Gobbo with ya!</b><br>Put Geode Gobbler on yer home screen. <button class="btn sm primary" data-install>${I.kind() === 'prompt' ? 'Install' : 'How?'}</button>`, { ms: 12000 });
+  };
+  document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-install]')) I.start(); });
+
+  /** the offline copy (src/pwa/sw.js, written beside the page by build.mjs) */
+  I.register = () => {
+    if (G.FLASH || !('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+    if (location.protocol === 'http:' && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
+    const go = () => navigator.serviceWorker.register('sw.js').catch((e) => console.warn('No offline copy:', e.message));
+    if (document.readyState === 'complete') go(); else addEventListener('load', go);
+  };
+  return I;
 })();
 
 ;
@@ -6723,6 +6811,7 @@ G.Rodeo = (() => {
 (() => {
   const boot = () => {
     if (G.FLASH) { G.Flash.boot(); return; } // ?flash=…: a FlashGames run of the Gobble Saloon only (src/js/50-flash.js)
+    G.Install.register(); // the offline copy, so it installs as an app (src/js/14-install.js)
     const had = G.load();
     G.FX.init();
     G.Gobbo.init();
@@ -6783,7 +6872,7 @@ G.Rodeo = (() => {
       G.FX.step();
       if (acc > 0.1) { acc = 0; G.UI.update(); G.Geode.tick(); G.Table.tick(); }
       if (sec > 1) { sec = 0; G.dirty(); G.Events.tick(); G.Events.checkAch(); }
-      if (saveT > 10) { saveT = 0; G.save(); }
+      if (saveT > 10) { saveT = 0; G.save(); if (performance.now() > 180e3) G.Install.maybeNag(); }
       if (newsT > 1) { newsT = 0; G.Events.nextNews(); } // nextNews waits until the current headline has rolled off
       requestAnimationFrame(frame);
     };
