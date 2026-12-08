@@ -33,6 +33,8 @@
     { "folder": "nixies", "repo": "nixies", "publish": "site" },
     { "folder": "Nixies", "local": "deploy/Nixies" },
     { "folder": "RelentlessTear", "repo": "relentlesstear", "publish": "site" },
-    { "folder": "relentlesstear", "local": "deploy/relentlesstear" }
+    { "folder": "relentlesstear", "local": "deploy/relentlesstear" },
+    { "folder": "SmashSmashXtreme", "repo": "smashsmashxtreme", "publish": "site" },
+    { "folder": "smashsmashxtreme", "local": "deploy/smashsmashxtreme" }
   ]
 }
