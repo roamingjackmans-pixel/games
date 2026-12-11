@@ -34,7 +34,7 @@
     { "folder": "Nixies", "local": "deploy/Nixies" },
     { "folder": "RelentlessTear", "repo": "relentlesstear", "publish": "site" },
     { "folder": "relentlesstear", "local": "deploy/relentlesstear" },
-    { "folder": "SmashSmashXtreme", "repo": "smashsmashxtreme", "publish": "site" },
-    { "folder": "smashsmashxtreme", "local": "deploy/smashsmashxtreme" }
+    { "folder": "SkiSnowboardXtreme", "repo": "skisnowboardxtreme", "publish": "site" },
+    { "folder": "skisnowboardxtreme", "local": "deploy/skisnowboardxtreme" }
   ]
 }
