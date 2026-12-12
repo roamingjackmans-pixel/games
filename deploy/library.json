@@ -35,6 +35,8 @@
     { "folder": "RelentlessTear", "repo": "relentlesstear", "publish": "site" },
     { "folder": "relentlesstear", "local": "deploy/relentlesstear" },
     { "folder": "SkiSnowboardXtreme", "repo": "skisnowboardxtreme", "publish": "site" },
-    { "folder": "skisnowboardxtreme", "local": "deploy/skisnowboardxtreme" }
+    { "folder": "skisnowboardxtreme", "local": "deploy/skisnowboardxtreme" },
+    { "folder": "wanderlands", "repo": "wanderlands", "publish": "site" },
+    { "folder": "WanderLands", "local": "deploy/WanderLands" }
   ]
 }
