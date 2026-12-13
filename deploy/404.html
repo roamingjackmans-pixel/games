@@ -11,6 +11,8 @@
         // Cadence is at /games/Cadence/ (paths are case-sensitive): any other casing goes there
         var c = path.match(/^\/games\/cadence(\/.*)?$/i);
         if (c && path.indexOf('/games/Cadence/') !== 0) { window.location.replace('/games/Cadence' + (c[1] || '/') + window.location.search + window.location.hash); return; }
+        // the Nixies wiki is at /games/nixies/wiki/: any other casing (/games/Nixies/wiki, /games/nixies/Wiki/) goes there
+        if (/^\/games\/nixies\/wiki\/?$/i.test(path) && path !== '/games/nixies/wiki/') { window.location.replace('/games/nixies/wiki/' + window.location.search + window.location.hash); return; }
         if (path.indexOf(base) === 0 && path !== base) {
           window.location.replace(base + window.location.search + window.location.hash);
         }
