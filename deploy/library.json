@@ -39,6 +39,8 @@
     { "folder": "wanderlands", "repo": "wanderlands", "publish": "site" },
     { "folder": "WanderLands", "local": "deploy/WanderLands" },
     { "folder": "incrementthatsoul", "repo": "incrementthatsoul", "publish": "site" },
-    { "folder": "IncrementThatSoul", "local": "deploy/IncrementThatSoul" }
+    { "folder": "IncrementThatSoul", "local": "deploy/IncrementThatSoul" },
+    { "folder": "clickerbattle", "repo": "clickerbattle", "publish": "site" },
+    { "folder": "ClickerBattle", "local": "deploy/ClickerBattle" }
   ]
 }
