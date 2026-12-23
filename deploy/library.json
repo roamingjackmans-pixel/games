@@ -41,6 +41,8 @@
     { "folder": "incrementthatsoul", "repo": "incrementthatsoul", "publish": "site" },
     { "folder": "IncrementThatSoul", "local": "deploy/IncrementThatSoul" },
     { "folder": "clickerbattle", "repo": "clickerbattle", "publish": "site" },
-    { "folder": "ClickerBattle", "local": "deploy/ClickerBattle" }
+    { "folder": "ClickerBattle", "local": "deploy/ClickerBattle" },
+    { "folder": "spellinfinity", "repo": "spellinfinity", "publish": "site" },
+    { "folder": "SpellInfinity", "local": "deploy/SpellInfinity" }
   ]
 }
