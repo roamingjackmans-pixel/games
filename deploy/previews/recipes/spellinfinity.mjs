@@ -22,6 +22,7 @@ export default {
       const { app } = window.__si;
       const sp = (name, els, cards) => ({ name, els, sections: [{ cards }], whole: {} });
       app.save.settings.log = false;
+      app.save.seenHelp = true;
       app.save.gear = { main: 'wand', off: 'orb', outfit: 'robe' };
       app.save.spells = [sp('Boulderback', ['earth'], { summon: 3, damage: 1 }), sp('Star Fox', ['fire', 'light'], { summon: 2, damage: 1 }), sp('Storm Turret', ['fire', 'air'], { turret: 1, damage: 2 })];
       app.fight({ ...app.setup('kilnheart'), items: [], seed: 12 });
